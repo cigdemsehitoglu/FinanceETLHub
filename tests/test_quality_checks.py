@@ -4,6 +4,16 @@ import pytest
 from src.quality.checks import QualityChecks
 
 
+REQUIRED_COLUMNS = (
+    "InvoiceNo",
+    "CustomerID",
+    "StockCode",
+    "Quantity",
+    "Total_GBP",
+    "InvoiceDate",
+)
+
+
 @pytest.fixture
 def valid_data():
     return pd.DataFrame(
@@ -22,10 +32,7 @@ def test_run_checks_passes_with_required_columns(valid_data):
     assert QualityChecks(valid_data).run_checks() is True
 
 
-@pytest.mark.parametrize(
-    "missing_column",
-    ["InvoiceNo", "CustomerID", "StockCode", "Quantity", "Total_GBP", "InvoiceDate"],
-)
+@pytest.mark.parametrize("missing_column", REQUIRED_COLUMNS)
 def test_run_checks_returns_false_when_required_column_is_missing(
     valid_data, missing_column
 ):
@@ -34,10 +41,7 @@ def test_run_checks_returns_false_when_required_column_is_missing(
     assert QualityChecks(incomplete_data).run_checks() is False
 
 
-@pytest.mark.parametrize(
-    "null_column",
-    ["InvoiceNo", "CustomerID", "StockCode", "Quantity", "Total_GBP", "InvoiceDate"],
-)
+@pytest.mark.parametrize("null_column", REQUIRED_COLUMNS)
 def test_run_checks_returns_false_when_required_column_contains_null(
     valid_data, null_column
 ):
