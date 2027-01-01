@@ -27,14 +27,22 @@ class QualityChecks:
             )
             return False
 
-        passed = True
-
         # 1. Null Check (Non-negotiable columns)
+        null_columns = []
         for col in required_cols:
             null_count = self.df[col].isnull().sum()
             if null_count > 0:
                 logger.error(f"DQ Failure: Column '{col}' contains {null_count} nulls.")
-                passed = False
+                null_columns.append(col)
+
+        if null_columns:
+            logger.error(
+                "DQ Failure: Required columns contain null values; "
+                "skipping dependent checks."
+            )
+            return False
+
+        passed = True
 
         # 2. Uniqueness Check
         # Combination of InvoiceNo and StockCode should be unique in most cases
