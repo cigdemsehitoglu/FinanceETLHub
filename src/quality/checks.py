@@ -39,7 +39,7 @@ class QualityChecks:
         # 2. Uniqueness Check
         # Combination of InvoiceNo and StockCode should be unique in most cases
         # (Actually, there might be multiple lines for same stock code in one invoice?
-        # Standard retail usually has one line per product per invoice. Let's check duplicates.)
+        # Standard retail usually has one line per product per invoice. Let's check.)
         duplicates = self.df.duplicated(subset=["InvoiceNo", "StockCode"]).sum()
         if duplicates > 0:
             logger.warning(
@@ -60,7 +60,9 @@ class QualityChecks:
         # Check for future dates
         future_dates = (self.df["InvoiceDate"] > pd.Timestamp.now()).sum()
         if future_dates > 0:
-            logger.error(f"DQ Failure: Found {future_dates} records with future timestamps!")
+            logger.error(
+                f"DQ Failure: Found {future_dates} records with future timestamps!"
+            )
             passed = False
 
         # 5. Currency Conversion integrity
